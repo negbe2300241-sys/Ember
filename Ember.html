@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember — Fine Dining &amp; Reservations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,600&family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --charcoal:#1a1512;
+    --charcoal-light:#241e19;
+    --wine:#5c1a2b;
+    --wine-bright:#7a2438;
+    --brass:#c9a227;
+    --cream:#f3ede3;
+    --stone:#a89f8f;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--charcoal);color:var(--cream);font-family:'Jost',sans-serif;font-weight:300;overflow-x:hidden;}
+  ::selection{background:var(--brass);color:var(--charcoal);}
+  a{color:inherit;text-decoration:none;}
+  img{display:block;max-width:100%;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 6vw;}
+  h1,h2,h3{font-family:'Playfair Display',serif;font-weight:500;}
+  .serif-body{font-family:'Cormorant Garamond',serif;}
+  .eyebrow{
+    font-size:0.74rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--brass);
+    display:flex;align-items:center;gap:14px;justify-content:center;
+  }
+  .eyebrow::before,.eyebrow::after{content:'';width:30px;height:1px;background:var(--brass);}
+  .eyebrow.left{justify-content:flex-start;}
+  .eyebrow.left::after{display:none;}
+
+  header.site{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:28px 6vw;transition:background .4s,padding .4s;
+  }
+  header.site.scrolled{background:rgba(26,21,18,0.92);backdrop-filter:blur(10px);padding:18px 6vw;border-bottom:1px solid rgba(243,237,227,0.08);}
+  .logo{font-family:'Playfair Display',serif;font-style:italic;font-size:1.6rem;letter-spacing:0.02em;}
+  nav.links{display:flex;gap:38px;font-size:0.82rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--stone);}
+  nav.links a:hover{color:var(--brass);}
+  .nav-book{border:1px solid var(--brass);color:var(--brass);padding:10px 24px;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;transition:all .3s;}
+  .nav-book:hover{background:var(--brass);color:var(--charcoal);}
+  .nav-toggle{display:none;background:none;border:none;color:var(--cream);font-size:1.4rem;}
+
+  /* HERO */
+  .hero{
+    min-height:100vh;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(26,21,18,0.5),rgba(26,21,18,0.4) 50%,var(--charcoal) 96%),
+      url('https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1600&q=70') center 30%/cover;
+  }
+  .hero-content{max-width:720px;padding:0 6vw;}
+  .hero h1{font-size:clamp(2.8rem,7vw,5.6rem);line-height:1.05;margin-top:24px;font-style:italic;}
+  .hero p{font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:rgba(243,237,227,0.75);margin-top:22px;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.5;}
+  .hero-actions{display:flex;gap:16px;justify-content:center;margin-top:40px;flex-wrap:wrap;}
+  .btn-brass{background:var(--brass);color:var(--charcoal);padding:15px 32px;font-size:0.82rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;transition:transform .3s var(--ease);}
+  .btn-brass:hover{transform:translateY(-2px);}
+  .btn-outline{border:1px solid rgba(243,237,227,0.4);color:#fff;padding:14px 30px;font-size:0.82rem;letter-spacing:0.1em;text-transform:uppercase;transition:border-color .3s;}
+  .btn-outline:hover{border-color:#fff;}
+  .scroll-cue{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);font-size:0.72rem;letter-spacing:0.2em;color:rgba(243,237,227,0.5);text-transform:uppercase;}
+
+  section{padding:130px 0;}
+
+  /* STORY */
+  .story-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:70px;align-items:center;}
+  .story-img{border-radius:4px;overflow:hidden;height:520px;}
+  .story-img img{width:100%;height:100%;object-fit:cover;}
+  .story-text h2{font-size:clamp(2rem,3.8vw,2.9rem);margin-top:18px;font-style:italic;line-height:1.2;}
+  .story-text p{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--stone);line-height:1.7;margin-top:22px;}
+  .story-sig{margin-top:34px;font-family:'Playfair Display',serif;font-style:italic;font-size:1.2rem;color:var(--brass);}
+  .story-sig span{display:block;font-family:'Jost',sans-serif;font-style:normal;font-size:0.74rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--stone);margin-top:6px;}
+
+  /* MENU */
+  .menu-section{text-align:center;}
+  .menu-head{max-width:560px;margin:0 auto 70px;}
+  .menu-head h2{font-size:clamp(2rem,4vw,3rem);margin-top:18px;font-style:italic;}
+  .menu-tabs{display:flex;justify-content:center;gap:14px;margin-bottom:60px;flex-wrap:wrap;}
+  .menu-tab{
+    background:none;border:1px solid rgba(243,237,227,0.2);color:var(--stone);padding:11px 26px;
+    font-family:'Jost',sans-serif;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all .3s;
+  }
+  .menu-tab.active,.menu-tab:hover{border-color:var(--brass);color:var(--brass);}
+  .menu-list{max-width:760px;margin:0 auto;text-align:left;display:none;}
+  .menu-list.active{display:block;}
+  .menu-row{
+    display:flex;justify-content:space-between;align-items:baseline;gap:20px;
+    padding:24px 0;border-bottom:1px solid rgba(243,237,227,0.1);
+  }
+  .menu-row .name{font-family:'Playfair Display',serif;font-size:1.3rem;font-style:italic;}
+  .menu-row .desc{font-family:'Cormorant Garamond',serif;color:var(--stone);font-size:1.05rem;margin-top:6px;max-width:440px;}
+  .menu-row .price{font-family:'Jost',sans-serif;color:var(--brass);font-size:1rem;white-space:nowrap;}
+
+  /* GALLERY */
+  .gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:170px;gap:14px;}
+  .gallery-grid a{overflow:hidden;border-radius:4px;display:block;}
+  .gallery-grid img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease);}
+  .gallery-grid a:hover img{transform:scale(1.08);}
+  .g1{grid-column:span 2;grid-row:span 2;}
+  .g4{grid-column:span 2;}
+
+  /* RESERVATION */
+  .reserve{background:var(--wine);border-radius:4px;padding:90px 8vw;}
+  .reserve-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+  .reserve h2{font-size:clamp(2rem,4vw,3rem);font-style:italic;color:#fff;margin-top:18px;}
+  .reserve p{font-family:'Cormorant Garamond',serif;color:rgba(243,237,227,0.75);font-size:1.15rem;margin-top:16px;line-height:1.6;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .form-grid .full{grid-column:span 2;}
+  .field label{display:block;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(243,237,227,0.6);margin-bottom:10px;}
+  .field input,.field select{
+    width:100%;background:transparent;border:none;border-bottom:1px solid rgba(243,237,227,0.35);
+    color:#fff;padding:8px 0;font-family:'Jost',sans-serif;font-size:0.96rem;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--brass);}
+  .field select option{color:#000;}
+  .form-grid .btn-brass{margin-top:10px;width:100%;text-align:center;border:none;cursor:pointer;}
+
+  /* TESTIMONIAL */
+  .quote{text-align:center;}
+  .quote p{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.5rem,3vw,2.2rem);max-width:800px;margin:0 auto;line-height:1.5;}
+  .quote cite{display:block;margin-top:26px;font-style:normal;font-family:'Jost',sans-serif;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--stone);}
+
+  footer{background:var(--charcoal-light);padding:90px 6vw 40px;border-top:1px solid rgba(243,237,227,0.08);}
+  footer .wrap{padding:0;}
+  .foot-grid{display:grid;grid-template-columns:1.3fr 0.7fr 0.7fr;gap:60px;}
+  .foot-grid h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-style:italic;}
+  .foot-grid p{color:var(--stone);margin-top:18px;font-family:'Cormorant Garamond',serif;font-size:1.1rem;line-height:1.6;max-width:360px;}
+  .foot-col h4{font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--brass);margin-bottom:20px;}
+  .foot-col p, .foot-col a{display:block;color:var(--stone);font-size:0.92rem;margin-bottom:12px;}
+  .foot-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:80px;padding-top:26px;border-top:1px solid rgba(243,237,227,0.08);font-size:0.78rem;color:var(--stone);letter-spacing:0.04em;}
+
+  [data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease);}
+  [data-reveal].in{opacity:1;transform:translateY(0);}
+
+  @media(max-width:900px){
+    nav.links{display:none;}
+    .nav-toggle{display:block;}
+    .story-grid{grid-template-columns:1fr;}
+    .story-img{height:340px;}
+    .gallery-grid{grid-template-columns:1fr 1fr;grid-auto-rows:130px;}
+    .g1{grid-column:span 2;grid-row:span 1;}
+    .reserve-grid{grid-template-columns:1fr;}
+    .form-grid .full{grid-column:span 2;}
+    .foot-grid{grid-template-columns:1fr;gap:40px;}
+    .menu-row{flex-direction:column;gap:4px;}
+    section{padding:90px 0;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site" id="siteHeader">
+  <div class="logo">Ember</div>
+  <nav class="links">
+    <a href="#menu">Menu</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#reserve">Reserve</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a href="#reserve" class="nav-book">Reserve a table</a>
+  <button class="nav-toggle">☰</button>
+</header>
+
+<section class="hero">
+  <div class="hero-content" data-reveal>
+    <span class="eyebrow">Est. 2016 — Enugu</span>
+    <h1>Dinner, done<br>with intention.</h1>
+    <p>Seasonal, fire-led cooking in a room built for slow evenings and long conversations.</p>
+    <div class="hero-actions">
+      <a href="#reserve" class="btn-brass">Reserve a table</a>
+      <a href="#menu" class="btn-outline">View the menu</a>
+    </div>
+  </div>
+  <div class="scroll-cue">Scroll ↓</div>
+</section>
+
+<main>
+  <section class="wrap">
+    <div class="story-grid" data-reveal>
+      <div class="story-img">
+        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=75" alt="Chef at Ember">
+      </div>
+      <div class="story-text">
+        <span class="eyebrow left">Our philosophy</span>
+        <h2>We cook with fire because fire doesn't let you rush.</h2>
+        <p>Every dish at Ember passes over the open hearth before it reaches you. No shortcuts, no plating tricks — just good ingredients, sourced within a day's drive, treated with patience.</p>
+        <p>The menu changes with the season. What you see on Tuesday may be gone by Friday, and that's on purpose.</p>
+        <div class="story-sig">Kene Obi<span>Executive Chef &amp; Founder</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu" class="wrap menu-section">
+    <div class="menu-head" data-reveal>
+      <span class="eyebrow">Tonight's menu</span>
+      <h2>A taste of the season</h2>
+    </div>
+    <div class="menu-tabs" data-reveal>
+      <button class="menu-tab active" data-tab="starters">Starters</button>
+      <button class="menu-tab" data-tab="mains">Mains</button>
+      <button class="menu-tab" data-tab="desserts">Desserts</button>
+    </div>
+    <div class="menu-list active" id="starters" data-reveal>
+      <div class="menu-row"><div><div class="name">Charred Corn &amp; Uziza</div><div class="desc">Smoked corn, uziza leaf oil, whipped tallow, crisp shallot.</div></div><div class="price">₦8,500</div></div>
+      <div class="menu-row"><div><div class="name">Tiger Prawn Tartare</div><div class="desc">Citrus-cured prawn, avocado, scotch bonnet oil, plantain crisp.</div></div><div class="price">₦12,000</div></div>
+      <div class="menu-row"><div><div class="name">Roasted Beet &amp; Ugu</div><div class="desc">Charred beets, ugu leaf pesto, goat cheese, candied walnut.</div></div><div class="price">₦7,000</div></div>
+    </div>
+    <div class="menu-list" id="mains">
+      <div class="menu-row"><div><div class="name">Fire-Grilled Catfish</div><div class="desc">Whole catfish, uda spice butter, jollof risotto, charred lime.</div></div><div class="price">₦22,000</div></div>
+      <div class="menu-row"><div><div class="name">Dry-Aged Ribeye</div><div class="desc">28-day aged, bone marrow jus, roasted bone marrow, herb oil.</div></div><div class="price">₦34,000</div></div>
+      <div class="menu-row"><div><div class="name">Braised Oxtail Suya</div><div class="desc">Slow-braised oxtail, suya spice crust, smoked pepper puree.</div></div><div class="price">₦26,500</div></div>
+    </div>
+    <div class="menu-list" id="desserts">
+      <div class="menu-row"><div><div class="name">Zobo Poached Pear</div><div class="desc">Hibiscus-poached pear, vanilla mascarpone, honeycomb.</div></div><div class="price">₦6,500</div></div>
+      <div class="menu-row"><div><div class="name">Dark Chocolate Tart</div><div class="desc">70% cacao, sea salt, coffee crumble, whipped cream.</div></div><div class="price">₦7,000</div></div>
+    </div>
+  </section>
+
+  <section id="gallery" class="wrap">
+    <div class="menu-head" data-reveal>
+      <span class="eyebrow">The room</span>
+      <h2>An evening at Ember</h2>
+    </div>
+    <div class="gallery-grid" data-reveal>
+      <a class="g1" href="#"><img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=75" alt=""></a>
+      <a href="#"><img src="https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=500&q=75" alt=""></a>
+      <a href="#"><img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=75" alt=""></a>
+      <a class="g4" href="#"><img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=75" alt=""></a>
+      <a href="#"><img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=500&q=75" alt=""></a>
+    </div>
+  </section>
+
+  <section id="reserve" class="wrap">
+    <div class="reserve" data-reveal>
+      <div class="reserve-grid">
+        <div>
+          <span class="eyebrow left">Book a table</span>
+          <h2>We hold every table for fifteen minutes, then let it go.</h2>
+          <p>Parties of six or more, please call the restaurant directly to arrange a set menu.</p>
+        </div>
+        <form class="form-grid" onsubmit="return false;">
+          <div class="field"><label>Full name</label><input type="text" placeholder="Your name"></div>
+          <div class="field"><label>Phone</label><input type="tel" placeholder="080..."></div>
+          <div class="field"><label>Date</label><input type="date" value="2026-07-20"></div>
+          <div class="field"><label>Time</label><select><option>7:00 PM</option><option>7:30 PM</option><option>8:00 PM</option><option>8:30 PM</option></select></div>
+          <div class="field full"><label>Party size</label><select><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5 guests</option></select></div>
+          <button class="btn-brass full">Confirm reservation</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="quote" data-reveal>
+      <p>"The kind of meal you plan an anniversary around — and then find yourself back within the month, no occasion needed."</p>
+      <cite>— Enugu Weekender Magazine</cite>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="foot-grid" data-reveal>
+      <div>
+        <span class="eyebrow left">Visit us</span>
+        <h2 style="margin-top:18px;">Come hungry.<br>Stay late.</h2>
+        <p>We're open Tuesday through Sunday, from 5pm until the last table leaves.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Hours</h4>
+        <p>Tue – Thu: 5pm – 11pm</p>
+        <p>Fri – Sat: 5pm – 1am</p>
+        <p>Sunday: 1pm – 9pm</p>
+      </div>
+      <div class="foot-col">
+        <h4>Find us</h4>
+        <p>14 Zik Avenue, Uwani<br>Enugu, Nigeria</p>
+        <a href="tel:+2348012345678">0801 234 5678</a>
+        <a href="mailto:table@emberrestaurant.ng">table@emberrestaurant.ng</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Ember Restaurant</span>
+      <span>Instagram · Reservations · Private Dining</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll',()=>{ header.classList.toggle('scrolled', window.scrollY > 60); });
+
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+  },{threshold:0.12});
+  revealEls.forEach(el=>io.observe(el));
+
+  const tabs = document.querySelectorAll('.menu-tab');
+  tabs.forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      tabs.forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.menu-list').forEach(l=>l.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  const toggle = document.querySelector('.nav-toggle');
+  const links = document.querySelector('nav.links');
+  toggle?.addEventListener('click',()=>{
+    const open = links.style.display === 'flex';
+    links.style.display = open ? 'none' : 'flex';
+    links.style.flexDirection='column';
+    links.style.position='fixed';
+    links.style.top='74px';
+    links.style.right='6vw';
+    links.style.background='var(--charcoal-light)';
+    links.style.padding='24px';
+    links.style.borderRadius='8px';
+  });
+</script>
+</body>
+</html>
